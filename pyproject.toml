@@ -1,7 +1,10 @@
 [project]
-name = "ragflow-mcp"
+name = "iflow-mcp_oraichain_ragflow-mcp"
 version = "0.1.0"
 description = "Simple MCP server for RAGFlow"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["mcp", "uvicorn", "starlette", "ragflow-sdk", "dotenv"]
+
+[project.scripts]
+ragflow-mcp = "stdio_server:main"

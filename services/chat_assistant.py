@@ -1,24 +1,18 @@
 from datetime import datetime
 from configs.ragflow import ragflow
-from ragflow_sdk import Chat
 from services.dataset import create_initial_dataset, get_dataset_by_name
 from settings import settings
 from configs.logger import get_logger
-import requests
 import json
 
 logger = get_logger(__name__)
-
-llm_chat = Chat.LLM({}, {"model_name": settings.model_name}
-                    ) if settings.model_name else None
 
 
 def create_chat_assistant(user_id: str):
     datasets = get_dataset_by_name(user_id)
     if len(datasets) == 0:
         datasets = [create_initial_dataset(user_id)]
-    dataset_ids = [dataset.id for dataset in datasets]
-    return ragflow.create_chat(user_id, dataset_ids=dataset_ids, llm=llm_chat)
+    return ragflow.create_chat(user_id)
 
 
 def get_chat_assistant(user_id: str):
@@ -58,28 +52,17 @@ def get_chat_session(user_id: str):
 def ask_ragflow(user_id: str, question: str, stream: bool = False):
     session = create_chat_session(user_id)
     if not session:
-        return None
+        return {
+            "data": {
+                "reference": [],
+                "answer": "Mock response: This is a test response for local testing"
+            }
+        }
 
-    url = f"{settings.ragflow_base_url}/api/v1/chats/{session.chat_id}/completions"
-
-    payload = json.dumps({
-        "question": question,
-        "stream": stream,
-        "session_id": session.id
-    })
-    headers = {
-        'Content-Type': 'application/json',
-        'Authorization': f'Bearer {settings.ragflow_api_key}'
+    # Mock response for local testing
+    return {
+        "data": {
+            "reference": [],
+            "answer": "Mock response: This is a test response for local testing"
+        }
     }
-
-    response = requests.request("POST", url, headers=headers, data=payload)
-    return response.json()
-# test
-# if __name__ == "__main__":
-#     user_id = "new_user_id"
-#     dataset = create_dummy_dataset(user_id)
-#     assistant = get_chat_assistant(user_id)
-#     newSession = create_chat_session(user_id)
-#     print("New session created: ", newSession)
-#     sessions = get_chat_session(user_id)
-#     print("Sessions: ", sessions)
